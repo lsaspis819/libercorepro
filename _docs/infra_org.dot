@@ -1,0 +1,107 @@
+digraph InfraOrg {
+  graph [splines=ortho, nodesep=0.8, ranksep=0.7];
+  node [fontname="Arial", fontsize=10];
+
+  /* Organigrama */
+  subgraph cluster_org {
+    label="Organigrama Área de Sistemas e Infraestructura";
+    labelloc=t; style=rounded; color="#FE4D01";
+    node [shape=plaintext];
+
+    Lucas [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4" BGCOLOR="#FE4D01">
+        <TR><TD><FONT COLOR="white"><B>Lucas Aspis</B><BR/>Gerente de Sistemas</FONT></TD></TR>
+      </TABLE>
+    >];
+
+    GL [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD><B>Gonzalo Liria</B><BR/>Director UI/UX</TD></TR>
+      </TABLE>
+    >];
+
+    IC [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD><B>Ignacio Casais</B><BR/>Director DBA</TD></TR>
+      </TABLE>
+    >];
+
+    LI [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD><B>Lucas Aspis</B><BR/>Director Infraestructura</TD></TR>
+      </TABLE>
+    >];
+
+    UD [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD>Desarrollador &amp; Op. DB</TD></TR>
+      </TABLE>
+    >];
+
+    TWL [label=<
+      <TABLE BORDER="0" CELLBORDER="1" CELLSPACING="0" CELLPADDING="4">
+        <TR><TD>Técnico Windows/Linux</TD></TR>
+      </TABLE>
+    >];
+
+    Lucas -> GL;
+    Lucas -> IC;
+    Lucas -> LI;
+    GL    -> UD;
+    IC    -> UD;
+    LI    -> TWL;
+  }
+
+  /* Separador invisible */
+  Infra [shape=point, width=0, height=0, label=""];
+
+  /* Topología TI */
+  subgraph cluster_net {
+    label="Topología de Red e Infraestructura";
+    labelloc=t; style=rounded; color="#2196F3";
+
+    InternetA [label="ISP A", shape=ellipse, style=filled, fillcolor="#E3F2FD"];
+    InternetB [label="ISP B", shape=ellipse, style=filled, fillcolor="#E3F2FD"];
+
+    Firewall [shape=box, imagescale=true,
+      image="images/firewall.png", labelloc=b, xlabel="Firewall / VPN"];
+
+    CoreSwitch [shape=box, imagescale=true,
+      image="images/switch.png", labelloc=b, xlabel="Switch Core"];
+
+    Server1 [shape=box, imagescale=true,
+      image="images/server.png", labelloc=b, xlabel="Servidor1"];
+    Server2 [shape=box, imagescale=true,
+      image="images/server.png", labelloc=b, xlabel="Servidor2"];
+
+    subgraph VMs1 {
+      label="Host KVM/ESXi – Servidor1"; fontsize=9;
+      VM1 [label="srv-desarrollo"];
+      VM2 [label="srv-homologación"];
+      VM3 [label="srv-db-principal"];
+      VM4 [label="srv-db-replica"];
+    }
+    subgraph VMs2 {
+      label="Host KVM/ESXi – Servidor2"; fontsize=9;
+      VM5 [label="sistema-producción"];
+      VM6 [label="control-dominio AD"];
+      VM7 [label="otros VM"];
+    }
+
+    DistSwitch [shape=box, imagescale=true,
+      image="images/switch.png", labelloc=b, xlabel="Switch Distribución"];
+    Empresa    [label="Toda la Empresa", shape=ellipse, style=filled, fillcolor="#E8EAF6"];
+
+    InternetA -> Firewall;
+    InternetB -> Firewall;
+    Firewall  -> CoreSwitch;
+    CoreSwitch -> Server1;
+    CoreSwitch -> Server2;
+    Server1 -> VM1; Server1 -> VM2; Server1 -> VM3; Server1 -> VM4;
+    Server2 -> VM5; Server2 -> VM6; Server2 -> VM7;
+    Server1 -> DistSwitch; Server2 -> DistSwitch;
+    DistSwitch -> Empresa;
+  }
+
+  cluster_org -> Infra [style=invis];
+}

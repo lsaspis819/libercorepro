@@ -1,0 +1,594 @@
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8; /* Un gris claro para el fondo */
+            display: flex;
+            justify-content: center;
+            align-items: flex-start; /* Alinea al inicio para que el contenido no se centre verticalmente si es muy largo */
+            min-height: 100vh;
+            padding: 20px;
+            overflow-x: auto; /* Permite desplazamiento horizontal si el diagrama es muy ancho */
+        }
+        .diagram-container {
+            background-color: #ffffff;
+            border-radius: 16px; /* Bordes más redondeados */
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1); /* Sombra más pronunciada */
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            max-width: 100%; /* Asegura que el contenedor no exceda el ancho de la pantalla */
+            min-width: 1200px; /* Ancho mínimo para un buen layout */
+        }
+        .diagram-title {
+            font-size: 2.5rem; /* Título más grande */
+            font-weight: 700;
+            color: #1a202c; /* Color oscuro para el título */
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        .component-group {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+            position: relative;
+        }
+        .component {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 15px; /* Espaciado entre componentes */
+            text-align: center;
+            position: relative;
+        }
+        .component img {
+            width: 120px; /* Tamaño de imagen 50% más grande (original 80px) */
+            height: 120px;
+            object-fit: contain;
+            border-radius: 8px; /* Bordes redondeados para las imágenes */
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); /* Sombra suave para las imágenes */
+            padding: 5px;
+            background-color: #ffffff;
+        }
+        .component .label {
+            margin-top: 8px;
+            font-size: 0.9rem; /* Tamaño de fuente ligeramente más grande */
+            font-weight: 600;
+            color: #2d3748; /* Color de texto más oscuro */
+        }
+        .vm-group {
+            display: flex;
+            flex-wrap: wrap; /* Permite que las VMs se envuelvan en varias líneas */
+            justify-content: center;
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px dashed #cbd5e0; /* Borde punteado para agrupar VMs */
+            border-radius: 8px;
+            background-color: #f7fafc; /* Fondo ligeramente diferente para el grupo de VMs */
+        }
+        .vm-group .component {
+            margin: 5px 10px; /* Espaciado más compacto para VMs */
+        }
+        .vm-group .component img {
+            width: 90px; /* Tamaño de imagen 50% más grande (original 60px) */
+            height: 90px;
+        }
+        .connection-label {
+            font-size: 0.8rem;
+            color: #4a5568;
+            background-color: #e2e8f0;
+            padding: 4px 8px;
+            border-radius: 6px;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            white-space: nowrap; /* Evita que el texto se rompa */
+            z-index: 10; /* Asegura que la etiqueta esté sobre las líneas */
+        }
+        .svg-connections {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none; /* Permite hacer clic en los elementos debajo del SVG */
+            z-index: 5; /* Asegura que las líneas estén debajo de los componentes */
+        }
+        .svg-connections line {
+            stroke: #4299e1; /* Azul para las conexiones */
+            stroke-width: 2;
+            marker-end: url(#arrowhead);
+        }
+        .svg-connections marker {
+            fill: #4299e1;
+        }
+
+        /* Estilos para el área de sistemas */
+        .systems-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px; /* Menos padding */
+            border: 2px solid #3182ce; /* Borde azul más fuerte */
+            border-radius: 16px;
+            background-color: #ebf8ff; /* Fondo azul claro */
+            box-shadow: 0 5px 15px rgba(49, 130, 206, 0.2); /* Sombra azulada */
+            width: 350px; /* Ancho ajustado para 5 workstations */
+            margin-bottom: 20px; /* Espacio debajo del área de sistemas */
+        }
+        .systems-area-title {
+            font-size: 1.2rem; /* Título más pequeño */
+            font-weight: 700;
+            color: #2b6cb0;
+            margin-bottom: 15px; /* Menos margen */
+            text-align: center; /* Centrar título */
+        }
+        .systems-icons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px; /* Menos espacio entre iconos */
+        }
+        .systems-icons .component img {
+            width: 105px; /* Iconos 50% más grandes (original 70px) */
+            height: 105px;
+        }
+        .systems-icons .component .label {
+            font-size: 0.7rem; /* Texto más pequeño */
+        }
+
+        /* Estilos para la sección "Toda la empresa" */
+        .company-wide-area {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-top: 40px;
+            padding: 30px;
+            border: 2px solid #38a169; /* Borde verde */
+            border-radius: 16px;
+            background-color: #e6fffa; /* Fondo verde claro */
+            box-shadow: 0 5px 15px rgba(56, 161, 105, 0.2);
+        }
+        .company-wide-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2f855a;
+            margin-bottom: 20px;
+            text-align: center; /* Centrar título */
+        }
+        .company-wide-icons {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 25px;
+            max-width: 1000px; /* Limita el ancho para forzar el wrap */
+        }
+        .company-wide-icons .component img {
+            width: 105px; /* Iconos 50% más grandes (original 70px) */
+            height: 105px;
+        }
+        .company-wide-icons .component .label {
+            font-size: 0.8rem;
+        }
+
+        /* Contenedor principal para organizar el layout */
+        .main-layout-wrapper {
+            display: flex;
+            justify-content: space-between; /* Espacio entre el área de sistemas y el resto */
+            width: 100%;
+            align-items: flex-start; /* Alinea los elementos al inicio verticalmente */
+            gap: 30px; /* Espacio entre las columnas */
+        }
+
+        .main-diagram-flow {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex-grow: 1; /* Permite que el flujo principal ocupe el espacio restante */
+        }
+
+        /* Responsive adjustments */
+        @media (max-width: 768px) {
+            .diagram-container {
+                padding: 20px;
+                min-width: unset; /* Elimina el ancho mínimo en móviles */
+                width: 100%;
+            }
+            .diagram-title {
+                font-size: 1.8rem;
+            }
+            .component img {
+                width: 90px; /* Ajuste para móviles */
+                height: 90px;
+            }
+            .vm-group .component img {
+                width: 70px; /* Ajuste para móviles */
+                height: 70px;
+            }
+            .component .label {
+                font-size: 0.8rem;
+            }
+            .systems-area {
+                width: 100%; /* Ocupa todo el ancho en móviles */
+                margin-bottom: 20px;
+            }
+            .systems-area-title, .company-wide-title {
+                font-size: 1.2rem;
+            }
+            .systems-icons .component img, .company-wide-icons .component img {
+                width: 80px; /* Ajuste para móviles */
+                height: 80px;
+            }
+            .main-layout-wrapper {
+                flex-direction: column; /* Apila las secciones en móviles */
+                align-items: center;
+                gap: 20px;
+            }
+        }
+    </style>
+
+    <div class="diagram-container">
+        <h1 class="diagram-title">Diagrama de Infraestructura IT Empresarial</h1>
+
+        <!-- SVG para las conexiones -->
+        <svg class="svg-connections" id="connections-svg">
+            <defs>
+                <marker id="arrowhead" markerWidth="10" markerHeight="7" refX="0" refY="3.5" orient="auto">
+                    <polygon points="0 0, 10 3.5, 0 7" />
+                </marker>
+            </defs>
+            <!-- Las líneas se dibujarán con JavaScript -->
+        </svg>
+
+        <div class="main-layout-wrapper">
+            <!-- Área de Sistemas (movida arriba a la izquierda y más chica) -->
+            <div id="systems-area" class="systems-area">
+                <h2 class="systems-area-title">Área de Sistemas</h2>
+                <div class="systems-icons">
+                    <div class="component">
+                        <img src="images/workstation.jpg" alt="Icono de Workstation">
+                        <div class="label">Workstation</div>
+                    </div>
+                    <div class="component">
+                        <img src="images/workstation.jpg" alt="Icono de Workstation">
+                        <div class="label">Workstation</div>
+                    </div>
+                    <div class="component">
+                        <img src="images/workstation.jpg" alt="Icono de Workstation">
+                        <div class="label">Workstation</div>
+                    </div>
+                    <div class="component">
+                        <img src="images/workstation.jpg" alt="Icono de Workstation">
+                        <div class="label">Workstation</div>
+                    </div>
+                    <div class="component">
+                        <img src="images/workstation.jpg" alt="Icono de Workstation">
+                        <div class="label">Workstation</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-diagram-flow">
+                <!-- Nivel de Conexiones a Internet -->
+                <div class="flex justify-center items-center mb-10 gap-20">
+                    <div id="isp1" class="component">
+                        <img src="images/isp.png" alt="Icono de ISP1" class="rounded-full">
+                        <div class="label">ISP1</div>
+                    </div>
+                    <div id="isp2" class="component">
+                        <img src="images/isp.png" alt="Icono de ISP2" class="rounded-full">
+                        <div class="label">ISP2</div>
+                    </div>
+                </div>
+
+                <!-- Nivel de Seguridad y Balanceo -->
+                <div class="flex justify-center items-center mb-10 gap-10">
+                    <div id="firewall" class="component">
+                        <img src="images/firewall.png" alt="Icono de Firewall" class="w-20 h-20 object-contain">
+                        <div class="label">Firewall/Router/LB</div>
+                    </div>
+                </div>
+
+                <!-- Nivel de Switch Principal -->
+                <div class="flex justify-center items-center mb-10">
+                    <div id="main-switch" class="component">
+                        <img src="images/switch.png" alt="Icono de Switch Principal" class="w-20 h-20 object-contain">
+                        <div class="label">Switch Principal</div>
+                    </div>
+                </div>
+
+                <!-- Nivel de Servidores y VMs -->
+                <div class="flex justify-center items-start gap-10 w-full">
+                    <!-- SERVER ardc1plp001 y sus VMs -->
+                    <div class="component-group flex-1">
+                        <div id="server-prod" class="component">
+                            <img src="images/servers.png" alt="Icono de Servidor de Producción">
+                            <div class="label">SERVER ardc1plp001</div>
+                        </div>
+                        <div class="vm-group">
+                            <div id="vm-prod-sys" class="component">
+                                <img src="images/vps.png" alt="Icono de VM Sistema Producción">
+                                <div class="label">Sistema Producción</div>
+                            </div>
+                            <div id="vm-prod-db" class="component">
+                                <img src="images/virtual-db.png" alt="Icono de VM DB Producción">
+                                <div class="label">DB Producción</div>
+                            </div>
+                            <div id="vm-ad" class="component">
+                                <img src="images/ad.png" alt="Icono de VM Controlador de Dominio AD">
+                                <div class="label">Controlador de Dominio AD</div>
+                            </div>
+                            <div id="vm-prod-other" class="component">
+                                <img src="images/vps.png" alt="Icono de Otras VMs Producción">
+                                <div class="label">Más VMs</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SERVER ardc1pld001 y sus VMs -->
+                    <div class="component-group flex-1">
+                        <div id="server-dev" class="component">
+                            <img src="images/servers.png" alt="Icono de Servidor de Desarrollo">
+                            <div class="label">SERVER ardc1pld001</div>
+                        </div>
+                        <div class="vm-group">
+                            <div id="vm-dev-sys" class="component">
+                                <img src="images/vps.png" alt="Icono de VM Sistema Desarrollo">
+                                <div class="label">Sistema Desarrollo</div>
+                            </div>
+                            <div id="vm-homologation-sys" class="component">
+                                <img src="images/vps.png" alt="Icono de VM Sistema Homologación">
+                                <div class="label">Sistema Homologación</div>
+                            </div>
+                            <div id="vm-dev-db" class="component">
+                                <img src="images/virtual-db.png" alt="Icono de VM DB Desarrollo">
+                                <div class="label">DB Desarrollo</div>
+                            </div>
+                            <div id="vm-homologation-db" class="component">
+                                <img src="images/virtual-db.png" alt="Icono de VM DB Homologación">
+                                <div class="label">DB Homologación</div>
+                            </div>
+                            <div id="vm-dev-other" class="component">
+                                <img src="images/vps.png" alt="Icono de Otras VMs Desarrollo">
+                                <div class="label">Otras VMs</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Switch de Distribución -->
+                <div class="flex justify-center items-center mt-10 mb-10">
+                    <div id="distribution-switch" class="component">
+                        <img src="images/switch.png" alt="Icono de Switch de Distribución">
+                        <div class="label">Switch de Distribución</div>
+                    </div>
+                </div>
+
+                <!-- Área de Toda la Empresa -->
+                <div id="company-wide-area" class="company-wide-area w-full">
+                    <h2 class="company-wide-title">Toda la Empresa y sus Sectores</h2>
+                    <div class="company-wide-icons">
+                        <!-- Primera fila de 5 Workstations -->
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <!-- Segunda fila de 5 Workstations -->
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <!-- Tercera fila de 5 Workstations -->
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                        <div class="component">
+                            <img src="images/workstation.jpg" alt="Icono de Workstation">
+                            <div class="label">Workstation</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+  <!-- Bootstrap JS -->
+    <script>
+        // Función para obtener las coordenadas centrales de un elemento
+        function getElementCenter(elementId) {
+            const element = document.getElementById(elementId);
+            if (!element) {
+                console.warn(`Elemento con ID '${elementId}' no encontrado.`);
+                return null;
+            }
+            const rect = element.getBoundingClientRect();
+            const containerRect = document.querySelector('.diagram-container').getBoundingClientRect();
+            return {
+                x: rect.left + rect.width / 2 - containerRect.left,
+                y: rect.top + rect.height / 2 - containerRect.top
+            };
+        }
+
+        // Función para dibujar una línea SVG entre dos elementos
+        function drawConnection(fromId, toId, labelText = '') {
+            const svg = document.getElementById('connections-svg');
+            const from = getElementCenter(fromId);
+            const to = getElementCenter(toId);
+
+            if (!from || !to) {
+                console.error(`No se pudieron encontrar las coordenadas para conectar: ${fromId} a ${toId}`);
+                return;
+            }
+
+            const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            line.setAttribute('x1', from.x);
+            line.setAttribute('y1', from.y);
+            line.setAttribute('x2', to.x);
+            line.setAttribute('y2', to.y);
+            line.setAttribute('stroke', '#4299e1');
+            line.setAttribute('stroke-width', '2');
+            line.setAttribute('marker-end', 'url(#arrowhead)');
+            svg.appendChild(line);
+
+            // Añadir etiqueta si existe
+            if (labelText) {
+                const midX = (from.x + to.x) / 2;
+                const midY = (from.y + to.y) / 2;
+
+                const label = document.createElement('div');
+                label.className = 'connection-label';
+                label.textContent = labelText;
+                document.querySelector('.diagram-container').appendChild(label);
+
+                // Posicionar la etiqueta
+                label.style.left = `${midX}px`;
+                label.style.top = `${midY}px`;
+            }
+        }
+
+        // Función para dibujar todas las conexiones
+        function drawAllConnections() {
+            // Limpiar conexiones existentes
+            const svg = document.getElementById('connections-svg');
+            while (svg.lastChild && svg.lastChild.tagName === 'line') {
+                svg.removeChild(svg.lastChild);
+            }
+            document.querySelectorAll('.connection-label').forEach(label => label.remove());
+
+            // Conexiones principales
+            drawConnection('isp1', 'firewall', 'Conexión Internet');
+            drawConnection('isp2', 'firewall', 'Conexión Internet');
+            drawConnection('firewall', 'main-switch', 'Tráfico de Red');
+
+            // Conexiones de Servidores al Switch Principal
+            drawConnection('main-switch', 'server-prod', 'Conexión Servidor');
+            drawConnection('main-switch', 'server-dev', 'Conexión Servidor');
+
+            // Conexión de SERVER ardc1plp001 al Switch de Distribución
+            drawConnection('server-prod', 'distribution-switch');
+
+            // Conexión del Switch de Distribución a "Toda la Empresa"
+            const companyWideArea = document.getElementById('company-wide-area');
+            if (companyWideArea) {
+                const companyWideRect = companyWideArea.getBoundingClientRect();
+                const containerRect = document.querySelector('.diagram-container').getBoundingClientRect();
+                const companyWideCenter = {
+                    x: companyWideRect.left + companyWideRect.width / 2 - containerRect.left,
+                    y: companyWideRect.top + companyWideRect.height / 2 - containerRect.top
+                };
+
+                const distributionSwitch = getElementCenter('distribution-switch');
+                if (distributionSwitch) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', distributionSwitch.x);
+                    line.setAttribute('y1', distributionSwitch.y);
+                    line.setAttribute('x2', companyWideCenter.x);
+                    line.setAttribute('y2', companyWideCenter.y);
+                    line.setAttribute('stroke', '#38a169'); // Color verde para esta conexión
+                    line.setAttribute('stroke-width', '2');
+                    line.setAttribute('marker-end', 'url(#arrowhead)');
+                    svg.appendChild(line);
+
+                    // Etiqueta para la conexión "Toda la Empresa"
+                    const midX = (distributionSwitch.x + companyWideCenter.x) / 2;
+                    const midY = (distributionSwitch.y + companyWideCenter.y) / 2;
+                    const label = document.createElement('div');
+                    label.className = 'connection-label';
+                    label.textContent = 'Acceso a Toda la Empresa';
+                    document.querySelector('.diagram-container').appendChild(label);
+                    label.style.left = `${midX}px`;
+                    label.style.top = `${midY}px`;
+                }
+            }
+
+            // Conexión del Switch Principal al Área de Sistemas
+            const systemsArea = document.getElementById('systems-area');
+            if (systemsArea) {
+                const systemsRect = systemsArea.getBoundingClientRect();
+                const containerRect = document.querySelector('.diagram-container').getBoundingClientRect();
+                const systemsCenter = {
+                    x: systemsRect.left + systemsRect.width / 2 - containerRect.left,
+                    y: systemsRect.top + systemsRect.height / 2 - containerRect.top
+                };
+
+                const mainSwitch = getElementCenter('main-switch');
+                if (mainSwitch) {
+                    const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    line.setAttribute('x1', mainSwitch.x);
+                    line.setAttribute('y1', mainSwitch.y);
+                    line.setAttribute('x2', systemsCenter.x);
+                    line.setAttribute('y2', systemsCenter.y);
+                    line.setAttribute('stroke', '#3182ce'); // Color azul para esta conexión
+                    line.setAttribute('stroke-width', '2');
+                    line.setAttribute('marker-end', 'url(#arrowhead)');
+                    svg.appendChild(line);
+
+                    // Etiqueta para la conexión "Área de Sistemas"
+                    const midX = (mainSwitch.x + systemsCenter.x) / 2;
+                    const midY = (mainSwitch.y + systemsCenter.y) / 2;
+                    const label = document.createElement('div');
+                    label.className = 'connection-label';
+                    label.textContent = 'Acceso Área de Sistemas';
+                    document.querySelector('.diagram-container').appendChild(label);
+                    label.style.left = `${midX}px`;
+                    label.style.top = `${midY}px`;
+                }
+            }
+        }
+
+        // Redibujar conexiones cuando la ventana se redimensiona
+        window.addEventListener('resize', drawAllConnections);
+
+        // Dibujar conexiones inicialmente cuando la página se carga
+        window.onload = function() {
+            drawAllConnections();
+        };
+    </script>

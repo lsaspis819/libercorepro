@@ -1,0 +1,386 @@
+/* === Reset y base === */
+:root {
+  /* Ajusta 56px al alto real de tu navbar */
+  --navbar-height: 56px;
+}
+body {
+  padding-top: 60px;
+  margin: 0; padding: 0;
+  font-family: 'IBM Plex Sans', sans-serif;
+  background-color: #f9f9f9; color: #333;
+}
+#main-content {
+  padding-top: var(--navbar-height);
+  box-sizing: border-box;
+}
+
+/* si sólo quieres que afecte a los módulos debajo del menú */
+a { text-decoration: none; color: inherit; }
+
+
+/* === Menú superior hover naranja === */
+.navbar-dark .navbar-nav .nav-link:hover,
+.navbar-dark .navbar-nav .nav-link:focus {
+  color: #FE4D01 !important;
+}
+.dropdown-menu .dropdown-item:hover,
+.dropdown-menu .dropdown-item:focus {
+  background-color: #FFF3ED;
+  color: #FE4D01;
+}
+
+/* === Botón hamburguesa fixed dinámico === */
+#sidebar-toggle-fixed {
+  position: fixed; top: 80px; z-index: 10000;
+  transition: left 0.3s ease;
+}
+
+/* === Menú lateral === */
+#sidebar-lateral {
+  position: fixed; top: 70px; left: 0;
+  width: 260px; height: calc(100vh - 70px);
+  background-color: #f3f3f3; border-right: 2px solid #FE4D01;
+  transition: transform 0.3s ease; z-index: 998;
+  overflow-y: auto; box-shadow: 0 0 8px rgba(0,0,0,0.05);
+}
+#sidebar-lateral.hide {
+  transform: translateX(-260px);
+}
+.sidebar-content { padding: 16px; }
+.modulo-group { margin-bottom: 12px; }
+.modulo-btn {
+  width: 100%; text-align: left;
+  padding: 12px 16px; font-weight: 600;
+  color: #444; background: #fff; border: none;
+  border-radius: 6px; border-left: 5px solid transparent;
+  transition: background-color 0.3s, border-left-color 0.3s;
+}
+.modulo-btn:hover {
+  background-color: #FFF3ED;
+  border-left-color: #FE4D01;
+  color: #FE4D01;
+}
+.submodulo-list {
+  display: none; flex-direction: column; gap: 6px;
+  margin-top: 6px;
+}
+.submodulo-list.show {
+  display: flex !important;
+}
+.submodulo-btn {
+  display: flex; align-items: center;
+  /*padding: 8px 16px; font-size: 0.95rem;*/
+  width: 100%;
+  color: #4B4B4B; background: #fff;
+  border: none; border-radius: 5px;
+  transition: background-color 0.2s;
+}
+.submodulo-btn:hover {
+  background-color: #FFE6D8;
+  color: #FE4D01;
+}
+
+/* === Contenido central ajustado al sidebar === */
+#main-content {
+  margin-top: 70px;
+  margin-left: 260px;
+  padding: 24px;
+  width: calc(100% - 260px);
+  transition: margin-left 0.3s ease, width 0.3s ease;
+  overflow-x: hidden;
+}
+#main-content.expanded {
+  margin-left: 0;
+  width: 100%;
+}
+
+/* === Cuadros de acceso estilo cpanel === */
+.cuadro-acceso {
+  display: flex; align-items: center;
+  padding: 16px 20px; background-color: #fff;
+  border-radius: 8px;
+  border-left: 4px solid #FE4D01;
+  box-shadow: 0 1px 4px rgba(0,0,0,0.08);
+  transition: background-color 0.3s;
+  cursor: pointer;
+}
+.cuadro-acceso:hover {
+  /* glow naranja suave */
+  box-shadow: 0 8px 20px rgba(254,77,1,0.4);
+  /* ligero lift para reforzar el efecto */
+  transform: translateY(-4px);
+}
+
+.cuadro-acceso i {
+  color: #FE4D01;
+}
+.cuadro-acceso strong {
+  color: #4B4B4B;
+}
+
+/* === Formularios, tablas y botones primarios === */
+.btn-primary {
+  background-color: #FE4D01; border: none;
+  padding: 8px 16px; color: #fff; font-weight: bold;
+  border-radius: 5px; transition: background-color 0.2s;
+}
+.btn-primary:hover { background-color: #ff6421; }
+input[type="checkbox"] { accent-color: #FE4D01; margin-right: 6px; }
+select:focus, input:focus, textarea:focus {
+  outline: none;
+  border-color: #FE4D01;
+  box-shadow: 0 0 0 2px rgba(254,77,1,0.2);
+}
+
+/* ----- Nav superior oculto ----- 
+.menu-superior {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  background: var(--bg-header);
+  transform: translateY(-100%);
+  transition: transform .25s ease;
+  z-index: 1000;
+}
+*/
+/* ----- Clase que activa el despliegue -----
+.menu-superior.open {
+  transform: translateY(0);
+}*/
+
+/* === Asegurar stacking contexts del menú superior === */
+.navbar.fixed-top,
+.menu-superior,
+.menu-fixed-top {
+  z-index: 10001 !important;
+}
+
+.navbar.fixed-top .navbar-collapse,
+.menu-superior .navbar-collapse {
+  z-index: 10002 !important;
+}
+
+.navbar.fixed-top .dropdown-menu,
+.menu-superior .dropdown-menu {
+  z-index: 10003 !important;
+}
+
+/* === Botón Guardar y Cancelar === */
+.btn-guardar {
+  border: 2px solid #FE4D01;
+  background-color: #fff;
+  color: #000;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.btn-guardar:hover {
+  box-shadow: 0 4px 12px rgba(254,77,1,0.4);
+  transform: translateY(-2px);
+}
+
+.btn-cancelar {
+  border: 2px solid #dc3545;
+  background-color: #fff;
+  color: #dc3545;
+  padding: 0.5rem 1rem;
+  cursor: pointer;
+  transition: box-shadow 0.3s ease, transform 0.2s ease;
+}
+.btn-cancelar:hover {
+  box-shadow: 0 4px 12px rgba(220,53,69,0.4);
+  transform: translateY(-2px);
+}
+
+/* === Card general para módulos === */
+.card-module {
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+/* === Header del card en naranja institucional === */
+.card-module-header {
+  background-color: #FE4D01;
+  color: #fff;
+  font-weight: 600;
+}
+.card-module-header i {
+  font-size: 1.25rem;
+}
+
+/* Separador dentro del card */
+.card-body hr {
+  border-top: 1px solid #ddd;
+}
+
+/* === Form controls espaciamiento === */
+.card-body .form-control,
+.card-body .form-select {
+  margin-bottom: 1rem;
+}
+
+/* === Tabla dentro del card === */
+.card-body .table-responsive {
+  margin-top: 1rem;
+}
+
+/* limita la altura y deja que la scrollbar aparezca solo si supera este max */
+.table-responsive-auto {
+  max-height: 60vh;        /* ajusta según header + formulario */
+  overflow-y: auto;        /* aparece solo si el contenido sobrepasa */
+  overflow-x: auto;        /* mantiene el scroll horizontal si es necesario */
+}
+.card-module .table-responsive {
+  max-height: 60vh;
+  overflow-y: auto;
+}
+
+/* === Fix: asegurar que todos los modales queden por encima de todo === */
+.modal-backdrop {
+  z-index: 10004 !important;
+}
+.modal {
+  z-index: 10005 !important;
+}
+/* === Modal como card institucional === */
+.modal-card {
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.1);
+}
+
+/* Header naranja + texto blanco */
+.modal-card .modal-header {
+  background-color: #FE4D01;
+  border-bottom: none;
+  padding: 1rem 1.5rem;
+  color: #fff;
+  align-items: center;
+}
+
+/* Título destacado */
+.modal-card .modal-title {
+  font-weight: 600;
+  font-size: 1.25rem;
+}
+
+/* Close button en blanco */
+.modal-card .btn-close-white {
+  filter: invert(1);
+  opacity: 0.8;
+}
+.modal-card .btn-close-white:hover {
+  opacity: 1;
+}
+
+/* Cuerpo blanco con padding */
+.modal-card .modal-body {
+  background-color: #fff;
+  padding: 1.5rem;
+  color: #333;
+}
+
+/* Footer estilizado */
+.modal-card .modal-footer {
+  background-color: #fafafa;
+  border-top: 1px solid #e5e5e5;
+  padding: 1rem 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+/* Variables institucionales */
+:root {
+  --bs-primary: #FE4D01;
+}
+
+/* Bootstrap 5 form-switch */
+.form-check-input:checked {
+  background-color: var(--bs-primary) !important;
+  border-color: var(--bs-primary) !important;
+}
+
+.form-check-input:focus {
+  box-shadow: 0 0 0 0.25rem rgba(254,77,1,0.25);
+}
+
+/* Bootstrap 4 custom-switch */
+.custom-control-input:checked ~ .custom-control-label::before {
+  background-color: var(--bs-primary) !important;
+  border-color: var(--bs-primary) !important;
+}
+
+/* Toggles genéricos (si usas otros componentes) */
+.toggle-switch input:checked + .toggle-label,
+input[type="checkbox"].toggle:checked + label::before {
+  background-color: #FE4D01;
+  border-color: #FE4D01;
+}
+
+:root {
+  --bs-primary: #FE4D01;
+}
+
+  
+/* 5) Si usas Select2, override del highlight en la lista */
+.select2-container .select2-results__option--highlighted {
+  background-color: var(--bs-primary) !important;
+  color: #fff !important;
+}
+select option:checked {
+  background-color: #FE4D01;
+  color: #fff;
+}
+.fake-select ul li:hover,
+.fake-select ul li.active {
+  background-color: #FE4D01;
+  color: #fff;
+}
+
+
+/* Dropdown single select */
+/* Dropdown single select */
+.select2-container--default
+  .select2-selection--single {
+  height: 38px !important;
+  padding: .375rem .75rem !important;
+  box-sizing: border-box;
+}
+
+/* Texto alineado verticalmente dentro del select2 */
+.select2-container--default
+  .select2-selection--single
+  .select2-selection__rendered {
+  line-height: 38px !important;
+}
+
+/* Flecha (opcional, para centrarla) */
+.select2-container--default
+  .select2-selection--single
+  .select2-selection__arrow {
+  height: 38px !important;
+  top: 0;
+}
+/* Fila de permisos: título + 3 checkbox alineados */
+.perm-line {
+  display: grid;
+  grid-template-columns: minmax(200px, 1fr) repeat(3, 80px);
+  align-items: center;
+  column-gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+/* Nombre del submódulo */
+.perm-line .perm-nombre {
+  margin: 0;
+  font-weight: 600;
+}
+
+/* Checkbox centraditos */
+.perm-line .perm-check {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0;  /* elimina el margin-left anterior */
+}
